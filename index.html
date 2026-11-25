@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista de Navidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, familiar, festivo sin ser kitsch.
+   IDEA: etiquetas de regalo colgando de una guirnalda, una por familiar.
+   PICTURE: la propia lista — etiquetas blancas con cordel rojo sobre verde pino.
+   COLOUR and TYPE: verde pino dominante, papel blanco, rojo cinta de acento; Gloock + DM Sans.
+   LAYOUT: título corto, formulario en una columna, luego la cuadrícula de etiquetas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#0f3b2c,#0a241b);--band:light-dark(#134a37,#0e2f23);
+--paper:light-dark(#ffffff,#f4f1ea);--pink:#14231d;--muted:#5b6b63;
+--red:#c8102e;--gold:#e7b84a;--on:#f3f7f4;--line:light-dark(#dfe6e2,#d6d2c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{position:relative;padding-bottom:8px}
+.garland{display:block;width:100%;height:60px}
+h1{font:400 clamp(34px,6vw,52px)/1.05 Gloock,Georgia,serif;margin:6px 0 8px;text-wrap:balance}
+.lead{margin:0;max-width:60ch;opacity:.85}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+form.card{background:var(--paper);color:var(--pink);border-radius:14px;padding:22px;box-shadow:0 14px 30px #0004;position:sticky;top:16px}
+@media(max-width:860px){form.card{position:static}}
+form h2{font:400 26px/1.1 Gloock,serif;margin:0 0 14px}
+label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input,textarea{width:100%;font:16px "DM Sans",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--pink)}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 16px "DM Sans",sans-serif;cursor:pointer;width:100%;margin-top:16px}
+.btn[disabled]{opacity:.55;cursor:default}
+.msg{min-height:22px;font-size:14px;margin:10px 0 0;color:var(--muted)}
+.msg.err{color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #ffffff40;background:transparent;color:var(--on);font:500 15px "DM Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--on);color:var(--bg);border-color:var(--on)}
+.search{flex:1 1 200px;max-width:280px;margin-left:auto;background:#ffffff14;border-color:#ffffff30;color:var(--on)}
+.search::placeholder{color:#ffffffa0}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:30px 22px}
+.tag{position:relative;background:var(--paper);color:var(--pink);border-radius:6px 6px 14px 14px;padding:34px 20px 18px;box-shadow:0 12px 26px #0005;clip-path:polygon(16% 0,84% 0,100% 18px,100% 100%,0 100%,0 18px)}
+.tag::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--gold)}
+.tag h3{font:400 28px/1.1 Gloock,serif;margin:4px 0 2px;text-align:center}
+.count{text-align:center;color:var(--muted);font-size:14px;margin:0 0 12px}
+.tag ul{list-style:none;margin:0;padding:0}
+.tag li{border-top:1px dashed var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.what{font-weight:700;overflow-wrap:anywhere}
+.note{grid-column:1;color:#3d4b44;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.link{grid-column:1;font-size:15px;color:var(--red);font-weight:500;text-decoration:none;overflow-wrap:anywhere}
+.link:hover{text-decoration:underline}
+.del{grid-column:2;grid-row:1;align-self:start;min-width:44px;min-height:36px;border:0;background:transparent;color:var(--muted);font:500 13px "DM Sans",sans-serif;cursor:pointer;border-radius:8px}
+.del:hover{color:var(--red);background:#c8102e12}
+.empty,.status{background:#ffffff10;border:1.5px dashed #ffffff40;border-radius:14px;padding:28px;text-align:center}
+.status{margin-bottom:18px;padding:14px;font-size:15px}
+.hint{font-size:13px;opacity:.7;margin-top:28px}
+@media(prefers-reduced-motion:no-preference){.tag{animation:sway .6s ease-out both}@keyframes sway{from{transform:translateY(-8px) rotate(-1.5deg);opacity:0}}}
+@media(max-width:600px){.search{max-width:none;margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <svg class="garland" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 8 Q150 52 300 8 T600 8 T900 8 T1200 8" fill="none" stroke="#2f7a55" stroke-width="5"/>
+      <g id="bulbs"></g>
+    </svg>
+    <h1>Lista de deseos de Navidad</h1>
+    <p class="lead">Cada uno escribe su nombre y lo que le gustaría recibir: un link a la tienda, una nota con la talla o el color, lo que sirva. Así nadie regala a ciegas.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+  <div class="wrap grid">
+    <form class="card" id="f" autocomplete="off">
+      <h2>Agregar un deseo</h2>
+      <label for="quien">Tu nombre</label>
+      <input id="quien" list="nombres" required maxlength="40" placeholder="Ej: Tía Carmen">
+      <datalist id="nombres"></datalist>
+      <label for="que">¿Qué quieres?</label>
+      <input id="que" required maxlength="120" placeholder="Ej: Audífonos inalámbricos">
+      <label for="link">Link <small>(opcional)</small></label>
+      <input id="link" type="url" inputmode="url" maxlength="600" placeholder="https://…">
+      <label for="nota">Nota <small>(opcional: talla, color, alternativa)</small></label>
+      <textarea id="nota" maxlength="400" placeholder="Ej: Talla M, ojalá en azul"></textarea>
+      <label for="pin">Clave familiar <small>(te la pasan con el link)</small></label>
+      <input id="pin" maxlength="40" placeholder="Se recuerda en este dispositivo">
+      <button class="btn" id="go" type="submit">Agregar a la lista</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+
+    <section aria-label="Listas por persona">
+      <div class="status" id="status">Cargando la lista…</div>
+      <div class="tools" id="tools" hidden>
+        <div id="chips" style="display:contents"></div>
+        <input class="search chip" id="q" type="search" placeholder="Buscar…" aria-label="Buscar deseos">
+      </div>
+      <div class="tags" id="tags"></div>
+      <p class="hint">Solo puedes borrar los deseos que agregaste tú. Los links se abren en otra pestaña.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+// ⬇️ PEGA AQUÍ la URL de tu Apps Script (termina en /exec)
+const API = 'PEGA_AQUI_TU_URL';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bulbs = ['#c8102e','#e7b84a','#f3f7f4','#c8102e','#e7b84a','#f3f7f4','#c8102e','#e7b84a'];
+$('bulbs').innerHTML = bulbs.map((c,i)=>{const x=75+i*150;const y=8+44*Math.sin(Math.PI*((x%300)/300));return `<circle cx="${x}" cy="${y+10}" r="8" fill="${c}"/>`}).join('');
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+};
+let token = store.get('nav-token', '');
+if (!token) { token = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('nav-token', token); }
+let mine = new Set(store.get('nav-mine', []));
+$('quien').value = store.get('nav-nombre', '');
+$('pin').value = store.get('nav-pin', '');
+
+let items = [], filter = '', query = '', loaded = false;
+const host = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(e) { return 'link'; } };
+const okLink = u => /^https:\/\//i.test(u || '');
+
+function render(){
+  const people = [...new Set(items.map(i => i.quien))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('nombres').innerHTML = people.map(p => `<option value="${esc(p)}">`).join('');
+  $('tools').hidden = !items.length;
+  $('chips').innerHTML = ['', ...people].map(p => `<button type="button" class="chip" data-p="${esc(p)}" aria-pressed="${p===filter}">${p ? esc(p) : 'Todos'}</button>`).join('');
+  if (!loaded) return;
+  const q = query.toLowerCase();
+  const shown = people.filter(p => !filter || p === filter).map(p => ({p, list: items.filter(i => i.quien === p && (!q || (i.que+' '+i.nota+' '+i.quien).toLowerCase().includes(q)))})).filter(g => g.list.length);
+  if (!items.length) { $('tags').innerHTML = `<div class="empty"><strong>La lista está vacía.</strong><br>Sé el primero en agregar un deseo con el formulario.</div>`; return; }
+  if (!shown.length) { $('tags').innerHTML = `<div class="empty">Nada coincide con “${esc(query)}”.</div>`; return; }
+  $('tags').innerHTML = shown.map(g => `<article class="tag"><h3>${esc(g.p)}</h3><p class="count">${g.list.length} ${g.list.length===1?'deseo':'deseos'}</p><ul>${g.list.map(i => `
+    <li><span class="what">${esc(i.que)}</span>
+    ${mine.has(i.id) ? `<button class="del" data-id="${esc(i.id)}" aria-label="Borrar ${esc(i.que)}">Borrar</button>` : ''}
+    ${okLink(i.link) ? `<a class="link" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Ver en ${esc(host(i.link))} ↗</a>` : ''}
+    ${i.nota ? `<span class="note">${esc(i.nota)}</span>` : ''}</li>`).join('')}</ul></article>`).join('');
+}
+function status(text){ $('status').hidden = !text; $('status').textContent = text || ''; }
+function msg(text, err){ $('msg').textContent = text; $('msg').className = 'msg' + (err ? ' err' : ''); }
+
+function take(data){
+  if (!data || !Array.isArray(data.items)) return;
+  items = data.items.map(x => ({ id: String(x.id||''), quien: String(x.quien||'Sin nombre').slice(0,40), que: String(x.que||'').slice(0,120), link: String(x.link||''), nota: String(x.nota||'').slice(0,400) }));
+  loaded = true; status(''); render();
+}
+async function load(){
+  try { const r = await fetch(API + '?t=' + Date.now()); take(await r.json()); }
+  catch(e) { if (!loaded) status('No logramos cargar la lista. Revisa tu conexión y recarga la página.'); }
+}
+async function send(body){
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (data.error) throw new Error(data.error);
+  take(data); return data;
+}
+
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; filter = b.dataset.p; render(); });
+$('q').addEventListener('input', e => { query = e.target.value.trim(); render(); });
+$('tags').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro?'; setTimeout(()=>{ if (b.isConnected) { b.dataset.sure=''; b.textContent='Borrar'; } }, 3000); return; }
+  b.disabled = true;
+  try { await send({ action: 'del', id: b.dataset.id, token, pin: $('pin').value.trim() }); mine.delete(b.dataset.id); store.set('nav-mine', [...mine]); render(); }
+  catch(err) { b.disabled = false; msg(err.message === 'pin' ? 'La clave familiar no es correcta.' : 'No se pudo borrar. Intenta de nuevo.', true); }
+});
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const quien = $('quien').value.trim(), que = $('que').value.trim(), pin = $('pin').value.trim();
+  let link = $('link').value.trim(); const nota = $('nota').value.trim();
+  if (!quien || !que) { msg('Falta tu nombre o qué quieres.', true); return; }
+  if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+  if (link && !okLink(link)) { msg('El link debe empezar con https://', true); return; }
+  $('go').disabled = true; msg('Guardando…');
+  try {
+    const data = await send({ action: 'add', quien, que, link, nota, token, pin });
+    if (data.id) { mine.add(data.id); store.set('nav-mine', [...mine]); }
+    store.set('nav-nombre', quien); store.set('nav-pin', pin);
+    $('que').value = ''; $('link').value = ''; $('nota').value = '';
+    msg('¡Listo! Tu deseo quedó en la lista.'); render(); $('que').focus();
+  } catch(err) {
+    msg(err.message === 'pin' ? 'La clave familiar no es correcta. Pídela a quien te pasó el link.' : 'No se pudo guardar. Intenta de nuevo.', true);
+  }
+  $('go').disabled = false;
+});
+
+if (API.startsWith('PEGA')) { status('Falta conectar la planilla: pega la URL de Apps Script en index.html (línea “const API”).'); $('go').disabled = true; }
+else { load(); setInterval(() => { if (!document.hidden) load(); }, 20000); }
+}
+</script>
+</body>
+</html>
