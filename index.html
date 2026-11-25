@@ -32,8 +32,10 @@ form.card{background:var(--paper);color:var(--pink);border-radius:14px;padding:2
 form h2{font:400 26px/1.1 Gloock,serif;margin:0 0 14px}
 label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
 label small{font-weight:400;color:var(--muted)}
-input,textarea{width:100%;font:16px "DM Sans",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--pink)}
+input,textarea,select{width:100%;font:16px "DM Sans",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--pink)}
 textarea{min-height:76px;resize:vertical}
+select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c8102e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px;cursor:pointer}
+.vacio{color:var(--muted);font-size:15px;text-align:center;border-top:1px dashed var(--line);padding:14px 0 4px;margin:0}
 input:focus,textarea:focus,button:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 16px "DM Sans",sans-serif;cursor:pointer;width:100%;margin-top:16px}
 .btn[disabled]{opacity:.55;cursor:default}
@@ -87,9 +89,15 @@ input:focus,textarea:focus,button:focus-visible,.chip:focus-visible{outline:3px 
   <div class="wrap grid">
     <form class="card" id="f" autocomplete="off">
       <h2>Agregar un deseo</h2>
-      <label for="quien">Tu nombre</label>
-      <input id="quien" list="nombres" required maxlength="40" placeholder="Ej: Tía Carmen">
-      <datalist id="nombres"></datalist>
+      <label for="quien">¿Quién eres?</label>
+      <select id="quien" required>
+        <option value="">Elige tu nombre…</option>
+        <option>Richard</option>
+        <option>Ilein</option>
+        <option>Catalina</option>
+        <option>Lissette</option>
+        <option>Cata Varela</option>
+      </select>
       <label for="que">¿Qué quieres?</label>
       <input id="que" required maxlength="120" placeholder="Ej: Audífonos inalámbricos">
       <label for="link">Link <small>(opcional: pega lo que te copió la tienda)</small></label>
@@ -137,7 +145,8 @@ const store = {
 let token = store.get('nav-token', '');
 if (!token) { token = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('nav-token', token); }
 let mine = new Set(store.get('nav-mine', []));
-$('quien').value = store.get('nav-nombre', '');
+const FAMILIA = ['Richard', 'Ilein', 'Catalina', 'Lissette', 'Cata Varela'];
+{ const n = store.get('nav-nombre', ''); if (FAMILIA.includes(n)) $('quien').value = n; }
 $('pin').value = store.get('nav-pin', '');
 
 let items = [], filter = '', query = '', loaded = false;
@@ -171,16 +180,15 @@ function achicar(file){
 function quitarFoto(){ foto = null; $('foto').value = ''; $('prev').style.display = 'none'; $('prevImg').removeAttribute('src'); }
 
 function render(){
-  const people = [...new Set(items.map(i => i.quien))].sort((a,b)=>a.localeCompare(b,'es'));
-  $('nombres').innerHTML = people.map(p => `<option value="${esc(p)}">`).join('');
-  $('tools').hidden = !items.length;
+  const otros = [...new Set(items.map(i => i.quien))].filter(p => !FAMILIA.includes(p)).sort((a,b)=>a.localeCompare(b,'es'));
+  const people = [...FAMILIA, ...otros];
+  $('tools').hidden = !loaded;
   $('chips').innerHTML = ['', ...people].map(p => `<button type="button" class="chip" data-p="${esc(p)}" aria-pressed="${p===filter}">${p ? esc(p) : 'Todos'}</button>`).join('');
   if (!loaded) return;
   const q = query.toLowerCase();
-  const shown = people.filter(p => !filter || p === filter).map(p => ({p, list: items.filter(i => i.quien === p && (!q || (i.que+' '+i.nota+' '+i.quien).toLowerCase().includes(q)))})).filter(g => g.list.length);
-  if (!items.length) { $('tags').innerHTML = `<div class="empty"><strong>La lista está vacía.</strong><br>Sé el primero en agregar un deseo con el formulario.</div>`; return; }
+  const shown = people.filter(p => !filter || p === filter).map(p => ({p, list: items.filter(i => i.quien === p && (!q || (i.que+' '+i.nota+' '+i.quien).toLowerCase().includes(q)))})).filter(g => g.list.length || (!q && FAMILIA.includes(g.p)));
   if (!shown.length) { $('tags').innerHTML = `<div class="empty">Nada coincide con “${esc(query)}”.</div>`; return; }
-  $('tags').innerHTML = shown.map(g => `<article class="tag"><h3>${esc(g.p)}</h3><p class="count">${g.list.length} ${g.list.length===1?'deseo':'deseos'}</p><ul>${g.list.map(i => `
+  $('tags').innerHTML = shown.map(g => `<article class="tag"><h3>${esc(g.p)}</h3><p class="count">${g.list.length ? g.list.length + ' ' + (g.list.length===1?'deseo':'deseos') : 'Sin deseos todavía'}</p>${g.list.length ? '' : '<p class="vacio">Aún no agrega nada 🎁</p>'}<ul>${g.list.map(i => `
     <li><span class="what">${esc(i.que)}</span>
     ${mine.has(i.id) ? `<button class="del" data-id="${esc(i.id)}" aria-label="Borrar ${esc(i.que)}">Borrar</button>` : ''}
     ${i.foto ? `<a class="foto" href="${esc(fotoVer(i.foto))}" target="_blank" rel="noopener noreferrer"><img src="${esc(fotoUrl(i.foto))}" alt="Foto de ${esc(i.que)}" loading="lazy"></a>` : ''}
@@ -229,7 +237,7 @@ $('f').addEventListener('submit', async e => {
   const L = limpiarLink($('link').value); const link = L.link;
   let nota = $('nota').value.trim();
   if (L.resto && !link) nota = (nota ? nota + '\n' : '') + L.resto;
-  if (!quien || !que) { msg('Falta tu nombre o qué quieres.', true); return; }
+  if (!quien || !que) { msg(!quien ? 'Elige tu nombre en la lista.' : 'Falta escribir qué quieres.', true); return; }
   $('go').disabled = true; msg(foto ? 'Subiendo la foto y guardando…' : 'Guardando…');
   try {
     const data = await send({ action: 'add', quien, que, link, nota, token, pin, foto: foto ? foto.data : '' });
