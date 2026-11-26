@@ -66,6 +66,16 @@ input:focus,textarea:focus,button:focus-visible,.chip:focus-visible{outline:3px 
 .link:hover{text-decoration:underline}
 .del{grid-column:2;grid-row:1;align-self:start;min-width:44px;min-height:36px;border:0;background:transparent;color:var(--muted);font:500 13px "DM Sans",sans-serif;cursor:pointer;border-radius:8px}
 .del:hover{color:var(--red);background:#c8102e12}
+.tags.solo{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.solohead{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.solohead h2{font:400 clamp(30px,4vw,40px)/1.05 Gloock,serif;margin:0}
+.solohead p{margin:0;opacity:.8}
+.wish{position:relative;background:var(--paper);color:var(--pink);border-radius:14px;padding:16px;box-shadow:0 10px 22px #0004;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-content:start;border-top:5px solid var(--red)}
+.wish:nth-child(3n){border-top-color:var(--gold)}.wish:nth-child(3n+1){border-top-color:#2f7a55}
+.wish .what{font-size:17px}
+.solo .empty{grid-column:1/-1}
+.wish .foto img{max-height:200px}
+@media(prefers-reduced-motion:no-preference){.wish{animation:sway .5s ease-out both}}
 .empty,.status{background:#ffffff10;border:1.5px dashed #ffffff40;border-radius:14px;padding:28px;text-align:center}
 .status{margin-bottom:18px;padding:14px;font-size:15px}
 .hint{font-size:13px;opacity:.7;margin-top:28px}
@@ -188,12 +198,20 @@ function render(){
   const q = query.toLowerCase();
   const shown = people.filter(p => !filter || p === filter).map(p => ({p, list: items.filter(i => i.quien === p && (!q || (i.que+' '+i.nota+' '+i.quien).toLowerCase().includes(q)))})).filter(g => g.list.length || (!q && FAMILIA.includes(g.p)));
   if (!shown.length) { $('tags').innerHTML = `<div class="empty">Nada coincide con “${esc(query)}”.</div>`; return; }
-  $('tags').innerHTML = shown.map(g => `<article class="tag"><h3>${esc(g.p)}</h3><p class="count">${g.list.length ? g.list.length + ' ' + (g.list.length===1?'deseo':'deseos') : 'Sin deseos todavía'}</p>${g.list.length ? '' : '<p class="vacio">Aún no agrega nada 🎁</p>'}<ul>${g.list.map(i => `
-    <li><span class="what">${esc(i.que)}</span>
+  const item = i => `<span class="what">${esc(i.que)}</span>
     ${mine.has(i.id) ? `<button class="del" data-id="${esc(i.id)}" aria-label="Borrar ${esc(i.que)}">Borrar</button>` : ''}
     ${i.foto ? `<a class="foto" href="${esc(fotoVer(i.foto))}" target="_blank" rel="noopener noreferrer"><img src="${esc(fotoUrl(i.foto))}" alt="Foto de ${esc(i.que)}" loading="lazy"></a>` : ''}
     ${okLink(i.link) ? `<a class="link" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Ver en ${esc(host(i.link))} ↗</a>` : ''}
-    ${i.nota ? `<span class="note">${esc(i.nota)}</span>` : ''}</li>`).join('')}</ul></article>`).join('');
+    ${i.nota ? `<span class="note">${esc(i.nota)}</span>` : ''}`;
+  const cuenta = n => n ? n + ' ' + (n===1?'deseo':'deseos') : 'Sin deseos todavía';
+  $('tags').classList.toggle('solo', !!filter);
+  if (filter) {
+    const g = shown[0] || { p: filter, list: [] };
+    $('tags').innerHTML = `<div class="solohead"><h2>${esc(g.p)}</h2><p>${cuenta(g.list.length)}</p></div>` +
+      (g.list.length ? g.list.map(i => `<article class="wish">${item(i)}</article>`).join('') : `<div class="empty">${esc(g.p)} aún no agrega deseos 🎁</div>`);
+    return;
+  }
+  $('tags').innerHTML = shown.map(g => `<article class="tag"><h3>${esc(g.p)}</h3><p class="count">${cuenta(g.list.length)}</p>${g.list.length ? '' : '<p class="vacio">Aún no agrega nada 🎁</p>'}<ul>${g.list.map(i => `<li>${item(i)}</li>`).join('')}</ul></article>`).join('');
 }
 function status(text){ $('status').hidden = !text; $('status').textContent = text || ''; }
 function msg(text, err){ $('msg').textContent = text; $('msg').className = 'msg' + (err ? ' err' : ''); }
